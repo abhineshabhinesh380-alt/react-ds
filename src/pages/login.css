@@ -1,57 +1,152 @@
-.Netflix{
-     position: absolute;
-     top: 26px;
-     left: 38px;
-     margin-bottom: 90px;
+.details {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-height: 100vh;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 20px 36px;
+  background:
+    linear-gradient(90deg, rgba(0,0,0,.86), rgba(0,0,0,.56)),
+    url("../assets/MONEY HIEST.jpg") center / cover no-repeat,
+    #080808;
+  font-family: "Helvetica Neue", Arial, sans-serif;
 }
-.details{
-    background: linear-gradient(rgba(0, 0, 0, 0.5),rgba(0, 0, 0, 0.5)),url("https://i.pinimg.com/1200x/49/d6/8f/49d68fc983b66770f629ff9dad146d04.jpg");
-    height: 100vh;
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    font-family: "Raleway", sans-serif;
-    background-size: cover;
+
+.Netflix {
+  position: static;
+  margin-bottom: 4px;
 }
-.loginname{
-    background-color: rgba(0,0,0,0.7);
-    width: 25%;
-    display: flex;
-    flex-direction: column;
-    gap: 15px;
-    padding: 20px;
-    border-radius: 10px;
+
+.Netflix img {
+  display: block;
+  width: clamp(120px, 12vw, 150px);
 }
-.sign-in{
-    color: white;
+
+.loginname {
+  display: flex;
+  width: min(430px, 100%);
+  flex-direction: column;
+  gap: 17px;
+  padding: clamp(30px, 5vw, 48px);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 10px;
+  background: rgba(0,0,0,.78);
+  box-shadow: 0 24px 70px rgba(0,0,0,.48);
+  backdrop-filter: blur(8px);
 }
-.Netflix img{
-    width: 200px;
+
+.loginname .sign-in {
+  margin: 0;
+  color: #fff;
+  font-size: 32px;
+  font-weight: 750;
 }
-.loginname input{
-    background-color: rgb(63, 63, 63);
-    border: none;
-    font-size: 20px;
-    padding: 18px;
-    border-radius: 5px;
-    color: white;
+
+.auth-heading p {
+  margin: 7px 0 0;
+  color: #aaa;
+  font-size: 14px;
 }
-.loginname input::placeholder{
-    color: rgb(168, 165, 165);
+
+.auth-field {
+  display: grid;
+  gap: 8px;
+  color: #ddd;
+  font-size: 13px;
+  font-weight: 650;
 }
-.loginname button{
-    border: none;
-    background-color: red;
-    color: white;
-    font-weight: bold;
-    font-size: 24px;
-    padding: 20px;
-    border-radius: 7px;
-    margin-top: 25px;
+
+.loginname .auth-switch {
+  margin: 4px 0 0;
+  color: #aaa;
+  font-size: 14px;
 }
-.loginname button:hover{
-    background-color: rgb(249, 103, 103);
+
+.loginname .auth-switch a {
+  color: #fff;
+  font-weight: 650;
+  text-decoration: none;
 }
-.loginname button:active{
-    background-color: rgb(130, 2, 2);
+
+.loginname .auth-switch a:hover {
+  text-decoration: underline;
+}
+
+.login-error {
+  margin: 0;
+  color: #ffb3b3;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.loginname input {
+  width: 100%;
+  min-height: 52px;
+  padding: 0 15px;
+  border: 1px solid #444;
+  border-radius: 5px;
+  outline: 0;
+  background: #222;
+  color: white;
+  font-size: 15px;
+  transition: border-color .2s ease, background .2s ease;
+}
+
+.loginname input:focus {
+  border-color: #aaa;
+  background: #292929;
+}
+
+.loginname input::placeholder {
+  color: #aaa;
+}
+
+.loginname button {
+  min-height: 50px;
+  margin-top: 5px;
+  border: 0;
+  border-radius: 5px;
+  background: #e50914;
+  color: white;
+  font-size: 16px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: background .2s ease, transform .2s ease;
+}
+
+.loginname button:hover {
+  transform: translateY(-1px);
+  background: #c40812;
+}
+
+.loginname button:active {
+  transform: translateY(0);
+}
+
+@media (max-width: 600px) {
+  .details {
+    padding: 90px 16px 26px;
+  }
+
+  .loginname {
+    padding: 30px 24px;
+  }
+}
+
+@media (max-height: 700px) {
+  .details {
+    padding-top: 20px;
+    padding-bottom: 20px;
+  }
+
+  .loginname {
+    gap: 12px;
+    padding-top: 24px;
+    padding-bottom: 24px;
+  }
+
+  .loginname input {
+    min-height: 46px;
+  }
 }

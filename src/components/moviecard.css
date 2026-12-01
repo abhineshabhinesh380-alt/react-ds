@@ -1,40 +1,55 @@
-.movies {
-padding: 20px 30px;
-overflow : auto;
-scrollbar-width: none;
+.backend-movie-list {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding: 8px 0 30px;
+  scrollbar-width: none;
 }
 
-.movies h2 {
-color: white;
+.backend-movie-list::-webkit-scrollbar {
+  display: none;
 }
 
-.movie-list {
-display: flex;
-gap: 20px;
-justify-content: left;
-padding-bottom: 50px;
-overflow : auto;
-scrollbar-width: none;
+.backend-movie-card {
+  flex: 0 0 156px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
 }
 
-.movie-list img {
-width: 320px;
-height: 150px;
-object-fit: cover;
-border-radius: 7px;
-animation: reverse 0.5s ease;
-
+.backend-movie-card img,
+.backend-movie-placeholder {
+  display: flex;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  align-items: center;
+  justify-content: center;
+  border-radius: 3px;
+  background: #222;
+  color: #fff;
+  object-fit: cover;
+  transition: transform 0.2s ease;
 }
-.movie-link {
-    display: flex;
-gap: 20px;
-}
-.movie-list img:hover {
-    transform: scale(1.1);
-    transition: transform 0.3s cubic-bezier(0.39, 0.575, 0.565, 1);
 
-    width: 440px;
-    height: 250px;
-    border-radius: 10px;
-    justify-content: left;
+.backend-movie-card:hover img,
+.backend-movie-card:hover .backend-movie-placeholder {
+  transform: scale(1.05);
+}
+
+.backend-movie-title {
+  display: block;
+  overflow: hidden;
+  padding-top: 7px;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@media (max-width: 768px) {
+  .backend-movie-card {
+    flex-basis: 138px;
+  }
 }

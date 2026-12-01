@@ -1,0 +1,131 @@
+.sidebar {
+  position: fixed;
+  z-index: 20;
+  inset: 0 auto 0 0;
+  display: flex;
+  width: 82px;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 10px 20px;
+  background: #050505;
+  border-right: 1px solid rgba(255,255,255,.06);
+}
+
+.sidebar-brand {
+  display: grid;
+  width: 42px;
+  height: 48px;
+  place-items: center;
+  color: #e50914;
+  font-size: 39px;
+  font-weight: 900;
+  line-height: 1;
+  text-decoration: none;
+}
+
+.sidebar-links {
+  display: flex;
+  width: 100%;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  margin-top: 40px;
+  overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sidebar-links::-webkit-scrollbar {
+  display: none;
+}
+
+.sidebar-link {
+  position: relative;
+  display: flex;
+  width: 58px;
+  height: 47px;
+  align-items: center;
+  justify-content: center;
+  border-radius: 6px;
+  color: #a9a9a9;
+  text-decoration: none;
+  transition: color .18s ease, background .18s ease;
+}
+
+.sidebar-signout {
+  flex: 0 0 auto;
+  margin-top: auto;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+}
+
+.sidebar-link:hover,
+.sidebar-link.active {
+  color: #fff;
+  background: #151515;
+}
+
+.sidebar-link.active::before {
+  position: absolute;
+  left: -12px;
+  width: 3px;
+  height: 28px;
+  border-radius: 3px;
+  background: #e50914;
+  content: "";
+}
+
+.sidebar-icon {
+  font-size: 26px;
+  line-height: 1;
+}
+
+.sidebar-label {
+  position: absolute;
+  left: 68px;
+  z-index: 30;
+  display: none;
+  padding: 8px 11px;
+  border: 1px solid #303030;
+  border-radius: 4px;
+  background: #171717;
+  color: #fff;
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+.sidebar-link:hover .sidebar-label,
+.sidebar-link:focus-visible .sidebar-label {
+  display: block;
+}
+
+@media (max-width: 700px) {
+  .sidebar {
+    width: 62px;
+    padding: 18px 5px;
+  }
+
+  .sidebar-brand {
+    font-size: 33px;
+  }
+
+  .sidebar-links {
+    gap: 13px;
+    margin-top: 28px;
+  }
+
+  .sidebar-link {
+    width: 48px;
+    height: 43px;
+  }
+
+  .sidebar-link.active::before {
+    left: -7px;
+  }
+
+  .sidebar-label {
+    left: 56px;
+  }
+}

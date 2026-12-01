@@ -1,16 +1,59 @@
-# React + Vite
+# Netflix-style Movie Library
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This project keeps the existing React/Vite frontend in `react-ds` and the Express/Mongoose API in `r-backend`.
 
-Currently, two official plugins are available:
+## Requirements
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- Node.js 20.19+ or 22.12+
+- pnpm
+- MongoDB running locally or a MongoDB connection URI
 
-## React Compiler
+Set `MONGODB_URI` in `r-backend/.env` (see `r-backend/.env.example`). The API listens on port `5000` by default. Set `VITE_API_URL` in the frontend environment only if the API uses a different address.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Run the application
 
-## Expanding the ESLint configuration
+Open two terminals from the project root.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+Terminal 1 — backend:
+
+```powershell
+cd .\r-backend
+pnpm install
+pnpm dev
+```
+
+Terminal 2 — frontend:
+
+```powershell
+cd .\react-ds
+pnpm install
+pnpm dev
+```
+
+Open the Vite URL printed in the frontend terminal (normally `http://localhost:5173`).
+
+## Routes
+
+- `/home`
+- `/search`
+- `/movies`
+- `/tv-shows`
+- `/trending`
+- `/playlist`
+- `/profile`
+- `/shuffle`
+- `/movie/:id`
+- `/login` and `/signup`
+
+The catalog is read from MongoDB through `GET /movies`; the playlist and the signed-in profile are saved in browser local storage.
+
+## Movie API
+
+- `GET /movies` — list titles; supports `type`, `genre`, `trending`, and `sort` query parameters
+- `GET /movies/:id` — get a title
+- `POST /movies` — create a title
+- `PUT /movies/:id` — update a title
+- `DELETE /movies/:id` — delete a title
+- `GET /api/health` — API/database connection status
+
+Movie records accept `title`, `description`, `poster`, `backdrop`, `genre`, `year`, `rating`, `type`, `trailerUrl`, `videoUrl`, `isTrending`, `popularity`, `score`, and `cast`.
