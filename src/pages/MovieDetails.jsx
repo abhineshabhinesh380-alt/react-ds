@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import api, { normalizeMovie } from "../api";
 import useCatalog from "../components/useCatalog";
+import useAuth from "../components/useAuth";
 import MoveCard from "../components/MoveCard";
 import "./home.css";
 
@@ -23,12 +24,17 @@ function getYouTubeEmbed(url, background = false) {
 
 function MovieDetails() {
   const { id } = useParams();
-  const { movies, playlist, togglePlaylist } = useCatalog();
+  const requestedMode = new URLSearchParams(window.location.search).get("autoplay");
+  const { movies, playlist, togglePlaylist, activeProfileId, reloadProfiles } = useCatalog();
+  const { user } = useAuth();
   const [movie, setMovie] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [mediaMode, setMediaMode] = useState("");
+  const [mediaMode, setMediaMode] = useState(
+    ["play", "trailer"].includes(requestedMode) ? requestedMode : ""
+  );
   const [playbackMessage, setPlaybackMessage] = useState("");
+  const lastHistorySave = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -105,6 +111,21 @@ function MovieDetails() {
     setMediaMode("");
   }
 
+  async function saveWatchProgress(progressSeconds) {
+    if (!user || !activeProfileId || !movie?.id || !Number.isFinite(progressSeconds)) return;
+    const now = Date.now();
+    if (now - lastHistorySave.current < 15000 && progressSeconds > 0) return;
+    lastHistorySave.current = now;
+    try {
+      await api.post(`/api/profiles/${activeProfileId}/history`, {
+        movieId: movie.id,
+        progressSeconds: Math.floor(progressSeconds),
+      });
+    } catch (requestError) {
+      setPlaybackMessage(requestError.response?.data?.message || "Could not save your viewing progress.");
+    }
+  }
+
   if (loading) return <p className="catalog-state" role="status">Loading movie details…</p>;
   if (error || !movie) {
     return (
@@ -153,6 +174,7 @@ function MovieDetails() {
           <h1>{movie.title}</h1>
           <div className="details-meta">
             {movie.year && <span>{movie.year}</span>}
+            {movie.duration && <span>{movie.duration}</span>}
             {movie.genre && <span>{movie.genre}</span>}
             {movie.rating && <span className="details-rating">★ {movie.rating}</span>}
           </div>
@@ -194,6 +216,17 @@ function MovieDetails() {
               controls
               autoPlay
               playsInline
+              onTimeUpdate={(event) => saveWatchProgress(event.currentTarget.currentTime)}
+              onEnded={async (event) => {
+                await saveWatchProgress(event.currentTarget.currentTime);
+                if (user) {
+                  try {
+                    await reloadProfiles();
+                  } catch (requestError) {
+                    setPlaybackMessage(requestError.message || "Could not refresh your viewing history.");
+                  }
+                }
+              }}
               onError={() => setPlaybackMessage("This video could not be played. Check that the video URL is reachable.")}
             />
           ) : mediaUrl ? (

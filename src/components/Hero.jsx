@@ -12,11 +12,15 @@ function Hero({
   onTrailer,
 }) {
   const [failedImages, setFailedImages] = useState([]);
+  const [failedPreview, setFailedPreview] = useState(false);
   if (!movie) return null;
 
   const image = [movie.backdrop, movie.poster].find(
     (source) => source && !failedImages.includes(source)
   );
+  const preview = !failedPreview && /\.(mp4|webm|ogg)(?:[?#].*)?$/i.test(movie.trailerUrl || "")
+    ? movie.trailerUrl
+    : "";
   const rating = String(movie.rating || "").replace(/[★⭐]/g, "").trim();
   return (
     <section
@@ -24,7 +28,19 @@ function Hero({
       aria-roledescription="carousel"
       aria-label={`Featured titles, slide ${slideIndex + 1} of ${slideCount}`}
     >
-      {image && (
+      {preview ? (
+        <video
+          className="featured-background"
+          src={preview}
+          poster={image}
+          autoPlay
+          muted
+          loop
+          playsInline
+          aria-hidden="true"
+          onError={() => setFailedPreview(true)}
+        />
+      ) : image && (
         <img
           className="featured-background"
           src={image}

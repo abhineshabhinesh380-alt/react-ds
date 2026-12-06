@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import api, { normalizeMovie } from "../api";
 import useCatalog from "../components/useCatalog";
@@ -6,21 +6,72 @@ import Hero from "../components/Hero";
 import MoveCard from "../components/MoveCard";
 import "./home.css";
 
-function MovieShelf({ title, movies, playlist, onTogglePlaylist }) {
+function MovieShelf({ title, movies, playlist, onTogglePlaylist, showRank = false }) {
+  const trackRef = useRef(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(false);
+
+  const updateScrollButtons = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    setCanScrollLeft(track.scrollLeft > 8);
+    setCanScrollRight(track.scrollLeft + track.clientWidth < track.scrollWidth - 8);
+  }, []);
+
+  useEffect(() => {
+    updateScrollButtons();
+    window.addEventListener("resize", updateScrollButtons);
+    return () => window.removeEventListener("resize", updateScrollButtons);
+  }, [movies.length, updateScrollButtons]);
+
   if (!movies.length) return null;
 
+  function scrollShelf(direction) {
+    const track = trackRef.current;
+    if (!track) return;
+    const distance = Math.max(track.clientWidth * 0.78, 320);
+    track.scrollBy({ left: direction * distance, behavior: "smooth" });
+  }
+
   return (
-    <section className="movie-shelf">
+    <section className={`movie-shelf${showRank ? " movie-shelf-top-ten" : ""}`}>
       <h2>{title}</h2>
-      <div className="movie-shelf-track">
-        {movies.map((movie) => (
-          <MoveCard
-            key={movie.id}
-            movie={movie}
-            inPlaylist={playlist.includes(movie.id)}
-            onTogglePlaylist={onTogglePlaylist}
-          />
-        ))}
+      <div className="movie-shelf-wrap">
+        {canScrollLeft && (
+          <button
+            type="button"
+            className="shelf-nav-arrow shelf-nav-left"
+            onClick={() => scrollShelf(-1)}
+            aria-label={`Scroll ${title} left`}
+          >
+            ‹
+          </button>
+        )}
+        <div
+          ref={trackRef}
+          className={`movie-shelf-track${showRank ? " top-ten-track" : ""}`}
+          onScroll={updateScrollButtons}
+        >
+          {movies.map((movie, index) => (
+            <MoveCard
+              key={movie.id}
+              movie={movie}
+              rank={showRank ? (movie.rank || index + 1) : undefined}
+              inPlaylist={playlist.includes(movie.id)}
+              onTogglePlaylist={onTogglePlaylist}
+            />
+          ))}
+        </div>
+        {canScrollRight && (
+          <button
+            type="button"
+            className="shelf-nav-arrow shelf-nav-right"
+            onClick={() => scrollShelf(1)}
+            aria-label={`Scroll ${title} right`}
+          >
+            ›
+          </button>
+        )}
       </div>
     </section>
   );
@@ -33,7 +84,16 @@ function getRequestErrorMessage(requestError) {
 }
 
 function Home() {
-  const { movies, loading, error, reloadMovies, playlist, togglePlaylist } = useCatalog();
+  const {
+    movies,
+    loading,
+    error,
+    reloadMovies,
+    playlist,
+    togglePlaylist,
+    profiles,
+    activeProfileId,
+  } = useCatalog();
   const [unavailableTitle, setUnavailableTitle] = useState("");
   const [popularMovies, setPopularMovies] = useState([]);
   const [popularLoading, setPopularLoading] = useState(true);
@@ -42,9 +102,15 @@ function Home() {
   const navigate = useNavigate();
 
   const newestMovies = useMemo(
-    () => [...movies].sort((a, b) => Number(b.year || 0) - Number(a.year || 0)),
+    () => [...movies].sort((a, b) => {
+      const addedDifference =
+        (Date.parse(b.createdAt || b.addedAt || "") || 0) -
+        (Date.parse(a.createdAt || a.addedAt || "") || 0);
+      return addedDifference || Number(b.year || 0) - Number(a.year || 0);
+    }),
     [movies]
   );
+  const recentlyAddedMovies = newestMovies.slice(0, 10);
   const trending = useMemo(
     () => movies.filter((movie) => movie.isTrending),
     [movies]
@@ -55,6 +121,25 @@ function Home() {
   }, [newestMovies, trending]);
   const activeFeaturedIndex = carouselMovies.length ? featuredIndex % carouselMovies.length : 0;
   const featured = carouselMovies[activeFeaturedIndex];
+  const activeProfile = profiles.find((profile) => profile._id === activeProfileId);
+  const myListMovies = playlist
+    .map((id) => movies.find((movie) => movie.id === id))
+    .filter(Boolean);
+  const continueWatching = (activeProfile?.watchHistory || [])
+    .map((entry) => movies.find((movie) => movie.id === entry.movieId))
+    .filter(Boolean);
+  const topTen = [...movies]
+    .filter((movie) => movie.type === "movie")
+    .sort((a, b) => {
+      const aRank = Number.isFinite(a.rank) ? a.rank : Infinity;
+      const bRank = Number.isFinite(b.rank) ? b.rank : Infinity;
+      if (aRank !== bRank) return aRank - bRank;
+      return (
+        Number(b.popularity || b.score || 0) - Number(a.popularity || a.score || 0) ||
+        Number(b.year || 0) - Number(a.year || 0)
+      );
+    })
+    .slice(0, 10);
   const recommendations = featured
     ? movies.filter(
         (movie) =>
@@ -125,16 +210,7 @@ function Home() {
       setUnavailableTitle(`${mode === "trailer" ? "Trailer" : "Video"} unavailable for ${movie.title}.`);
       return;
     }
-    try {
-      const safeUrl = new URL(source, window.location.origin);
-      if (!["http:", "https:"].includes(safeUrl.protocol)) {
-        setUnavailableTitle("This video URL cannot be opened.");
-        return;
-      }
-      window.open(safeUrl.href, "_blank", "noopener,noreferrer");
-    } catch {
-      setUnavailableTitle("This video URL is invalid.");
-    }
+    navigate(`/movie/${movie.id}?autoplay=${mode === "trailer" ? "trailer" : "play"}`);
   }
 
   return (
@@ -163,8 +239,11 @@ function Home() {
       )}
       {!error && movies.length > 0 && (
         <div className="home-shelves">
-          <MovieShelf title="New This Week" movies={newestMovies.slice(0, 10)} playlist={playlist} onTogglePlaylist={togglePlaylist} />
+          <MovieShelf title="Recently Added" movies={recentlyAddedMovies} playlist={playlist} onTogglePlaylist={togglePlaylist} />
           <MovieShelf title="Trending Now" movies={trending.slice(0, 10)} playlist={playlist} onTogglePlaylist={togglePlaylist} />
+          <MovieShelf title="Top 10 Movies in India Today" movies={topTen} playlist={playlist} onTogglePlaylist={togglePlaylist} showRank />
+          <MovieShelf title="Continue Watching" movies={continueWatching} playlist={playlist} onTogglePlaylist={togglePlaylist} />
+          <MovieShelf title="My List" movies={myListMovies} playlist={playlist} onTogglePlaylist={togglePlaylist} />
           {popularLoading && <p className="catalog-state" role="status">Loading popular movies from MongoDB…</p>}
           {!popularLoading && popularError && (
             <div className="catalog-state error-state" role="alert">
